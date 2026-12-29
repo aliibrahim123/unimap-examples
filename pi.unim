@@ -289,7 +289,7 @@ fn add_dg (a, b, c) => a: {
 	},
 };
 
-fn bit(dg, bit) => bit: {
+fn bit(dg, b) => b: {
 	0 => dg: {
 		0  => 0, 1  => 1, 2  => 0, 3  => 1, 
 		4  => 0, 5  => 1, 6  => 0, 7  => 1, 
@@ -316,29 +316,18 @@ fn bit(dg, bit) => bit: {
 	}
 };
 
-fn dg_63z (dg) => [
-	dg, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
-	0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+fn a_63b (a, b) => [
+	a, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b,
+	b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b,
+	b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b,
+	b, b, b, b, b, b, b, b, b, b, b, b, b, b, b, b,
 ];
-let zero = dg_63z(0);
-let one = dg_63z(1);
-let two = dg_63z(2);
-let three = dg_63z(3);
-let four = dg_63z(4);
-let -four = sub(zero, four);
-
-fn not_dg (n) => n: {
-	0  => 15, 1  => 14, 2  => 13, 3  => 12, 
-	4  => 11, 5  => 10, 6  =>  9, 7  =>  8, 
-	8  =>  7, 9  =>  6, 10 =>  5, 11 =>  4, 
-	12 =>  3, 13 =>  2, 14 =>  1, 15 =>  0,
-};
-fn not(n) => n: {
-	[] => [],
-	[let first, ..let rest] => [not_dg(first), ..not(rest)],
-};
+let zero = a_63b(0, 0);
+let one = a_63b(1, 0);
+let two = a_63b(2, 0);
+let three = a_63b(3, 0);
+let four = a_63b(4, 0);
+let -four = a_63b(12, 15);
 
 fn add_op(a, b, c) => [a, b]: {
 	[[], []] => [],
@@ -347,7 +336,6 @@ fn add_op(a, b, c) => [a, b]: {
 		|> [_[0], ..add_op(a_rest, b_rest, _[1])],
 };
 fn add(a, b) => add_op(a, b, 0);
-fn sub(a, b) => add_op(a, not(b), 1);
 
 fn mult_op(a, b, prod) =>  b: {
 	[] => [],
@@ -371,10 +359,10 @@ fn term (n) => {
 	den = mult(n, add(n, one)) |> mult(_, add(n, two)),
 };
 
-symbol continue, end, n, pie;
-fn init() => { n = two, pie = { num = three, den = one }};
+symbol continue, end, n, pi;
+fn init() => { n = two, pi = { num = three, den = one }};
 fn loop (state) => state.n: {
-	[8, 2, ..] => [end, state.pie],
-	_ => [continue, { n = add(state.n, two), pie = fadd(state.pie, term(state.n)) }],
+	[8, 2, ..] => [end, state.pi],
+	_ => [continue, { n = add(state.n, two), pi = fadd(state.pi, term(state.n)) }],
 };
 
